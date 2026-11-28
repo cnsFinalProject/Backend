@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# 백엔드 PR 자동 리뷰 기본 설정. 리뷰는 참고 의견이고 머지 조건은 CI 통과와 승인이다.
+# 리뷰 규칙(path_instructions, knowledge_base)은 팀 협의 후 추가한다.
+language: ko-KR
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "^develop$"
+      - "^main$"
+  path_filters:
+    - "!**/build/**"
+    - "!**/target/**"
+    - "!**/gradle/wrapper/**"
+chat:
+  auto_reply: true
