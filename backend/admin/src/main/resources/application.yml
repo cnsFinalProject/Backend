@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: admin
+
+server:
+  address: 127.0.0.1
+  port: 8085
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

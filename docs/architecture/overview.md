@@ -1,11 +1,22 @@
-# 시스템 아키텍처
+# 바로바로 백엔드 서비스 경계
 
-> 1회차 산출물. LLM·Vector DB·AI 서비스 분리 여부가 정해지면 갱신합니다 ([project-context.md](../project-context.md) 4절).
+| 서비스 | 책임 |
+| --- | --- |
+| `gateway` | 외부 요청 라우팅, JWT 확인, 관리자 접근 확인 |
+| `user` | 회원, 로그인, 카카오 연동, 본인인증, 계좌 연결과 PIN |
+| `contract` | QR·초대, 조건 협상과 변경, 서명, 계약 상태와 버전, 문서 발급과 조회 |
+| `payment` | 대여·상환 이체, 상환 일정과 원장, 직접 체크와 연체, 모의 오픈뱅킹 연동 |
+| `notification` | 푸시, 알림함, 상환 알림, 실시간 화면 동기화가 필요한 경우의 신호 전달 |
+| `admin` | 운영 통계, 회원·계약·거래 조회, 관리자 조회 이력 |
 
-```
-[React FrontEnd] --REST--> [Spring Boot API + Spring AI Agent] --> [RDB]
-                                   |-- Tool 실행 (분류·현금흐름·시뮬레이션·상품비교)
-                                   |-- RAG 검색 --> [Vector DB]  (FastAPI 분리 여부 미정)
-                                   |-- LLM 호출 --> [LLM]        (Ollama / 외부 API 미정)
-                                   `-- Audit Log
-```
+`contract`에 기존 `handshake`와 `document`의 계약 업무를 통합합니다. `payment`는 기존 `transfer`와 `money-engine`을 통합하며 모의 오픈뱅킹의 유일한 호출자입니다. 모의 서버는 위의 업무 서비스 6개 밖에 있습니다.
+
+## 서비스 간 통신
+
+- `contract`와 `user`는 지정 수신자 확인과 탈퇴 전 진행 중 계약 확인에 각각 내부 API를 사용합니다.
+- `user`는 계좌 예금주 확인과 1원 인증을 `payment`에 요청합니다. `payment`는 `user`의 승인 토큰 확인과 `contract`의 송금 정보·선점 API를 사용합니다.
+- `contract`는 변경 제안을 검증할 때 `payment`의 상환 잔액을 조회합니다.
+- `admin`은 내부 조회 API에서 허용된 운영 정보를 읽습니다. 계약 원문과 상세 조건은 당사자에게만 제공합니다.
+- 계약·이체·상환 완료 소식은 Kafka와 Outbox로 전달하는 계획입니다. 서비스마다 스키마와 DB 계정을 분리합니다.
+
+외부 요청은 gateway의 `/api/**` 경로를 사용합니다. 각 서비스의 `/internal/**`는 서비스 간 호출에만 사용합니다. 실제 경로와 소유 서비스는 API 명세 v0.2를 참고합니다.
