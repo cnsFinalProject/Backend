@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+tone_instructions: "문제가 재현되는 서비스와 계약 단계를 밝히고, 근거가 되는 요구사항과 수정 후 확인 방법을 한국어로 간결하게 제시한다."
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "^develop$"
+      - "^main$"
+  path_filters:
+    - "!**/build/**"
+    - "!**/gradlew"
+    - "!**/gradlew.bat"
+    - "!**/gradle/wrapper/**"
+    - "!data/raw/**"
+  path_instructions:
+    - path: "backend/**/*.{java,kt}"
+      instructions: >-
+        변경 기능에 해당하는 항목만 검토한다. 서비스마다 자기 스키마만 쓰고 다른 서비스의 테이블·엔티티를 직접 읽지 않는지,
+        서비스 사이 조회는 REST(OpenFeign), 상태 변경 소식은 Kafka로만 주고받는지 본다.
+        Kafka 이벤트는 상태 변경과 같은 트랜잭션에서 Outbox에 저장한 뒤 보내는지, 소비자가 이벤트 번호로 중복을 거르는지 확인한다.
+        모든 계약 API가 토큰 검사와 별도로 당사자 여부와 계약 상태를 DB에서 확인하는지, 상태 전이가 정해진 순서만 따르는지 본다.
+        서명 원문·문서 버전·지문은 덮어쓰지 않고 새 버전으로 쌓는지, 금액은 double·float 대신 BigDecimal 또는 원 단위 long인지 본다.
+        토큰·PIN·실명·계좌번호·전화번호가 로그나 예외 메시지에 남지 않는지 지적한다.
+    - path: "backend/**/{transfer,money-engine,openbanking,mock-openbanking}*/**"
+      instructions: >-
+        송금·상환은 멱등 키를 먼저 커밋한 뒤 요청하고 같은 키로 새 거래를 만들지 않는지,
+        금액과 수취인을 요청 본문이 아니라 합의된 차용증 값에서 가져오는지, 실명 대조 실패 시 이체하지 않는지 본다.
+        계약당 진행 중 대여 송금 1건을 DB 제약으로 막는지, 시간 초과·응답 유실을 실패로 단정하지 않고 결과 조회나 복구 배치로 넘기는지,
+        모의 오픈뱅킹이 출금·입금·잔액을 한 트랜잭션으로 저장하는지, 앱 송금 입금이 외부 입금 매칭에서 상환으로 다시 잡히지 않는지 중점 확인한다.
+    - path: "backend/**/handshake*/**"
+      instructions: >-
+        웹소켓 연결 시 JWT를 확인하고 회원 번호를 묶는지, 계약 방 입장 전에 당사자를 DB에서 확인하는지,
+        QR 값을 짧은 수명으로 Redis에 두고 원자 연산(SETNX·Lua)으로 한 번만 꺼내는지, 인스턴스 사이 전달이 Redis Pub/Sub을 거치는지 본다.
+        웹소켓 메시지는 변경 신호로만 쓰고 계약 내용은 API로 다시 읽게 하는지 확인한다.
+    - path: "backend/**/{gateway,user}*/**"
+      instructions: >-
+        JWT 검증을 gateway에서 하고 하위 서비스가 외부에서 위조할 수 있는 회원 번호 헤더를 믿지 않는지,
+        리프레시 토큰은 해시만 저장하는지, 본인인증 결과를 앱이 보낸 값이 아니라 서버가 포트원에 직접 조회해 판단하는지 본다.
+    - path: "backend/**/src/main/resources/**"
+      instructions: >-
+        비밀번호, API 키(오픈뱅킹·포트원·카카오·LLM), JWT 시크릿, AWS 키가 평문으로 없는지 본다.
+        값은 환경변수나 config-repo로 받고, 새 키는 .env.example에 이름만 추가했는지 확인한다.
+    - path: "backend/**/src/test/**"
+      instructions: >-
+        테스트가 포트원·카카오·S3·LLM을 실제로 호출하지 않는지, 비밀값과 실제 개인정보를 하드코딩하지 않았는지,
+        송금·상환에 중복 요청·시간 초과·동시 요청 같은 실패 경우의 테스트가 있는지 본다.
+    - path: "**/*.md"
+      instructions: >-
+        실행 명령이 해당 브랜치에 존재하는지, 요구사항 번호와 실제 기능이 맞는지,
+        제안 API·시연 수치·검증 결과가 확정 또는 실연동으로 잘못 쓰였는지 확인한다.
