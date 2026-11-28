@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-# 여기에는 구조가 바뀌어도 유지되는 원칙만 둔다. 서비스별 규칙은 docs/backend-review.md에서 고친다.
+# 백엔드 PR 자동 리뷰 기본 설정. 리뷰는 참고 의견이고 머지 조건은 CI 통과와 승인이다.
+# 리뷰 규칙(path_instructions, knowledge_base)은 팀 협의 후 추가한다.
 language: ko-KR
-tone_instructions: "문제가 재현되는 기능과 계약 단계를 밝히고, 근거가 되는 요구사항과 수정 후 확인 방법을 한국어로 간결하게 제시한다."
 reviews:
   profile: chill
   request_changes_workflow: false
@@ -15,31 +15,7 @@ reviews:
       - "^main$"
   path_filters:
     - "!**/build/**"
-    - "!**/gradlew"
-    - "!**/gradlew.bat"
+    - "!**/target/**"
     - "!**/gradle/wrapper/**"
-    - "!data/raw/**"
-  path_instructions:
-    - path: "backend/**/*.{java,kt}"
-      instructions: >-
-        변경 기능에 해당하는 항목만 검토한다. 구조 규칙은 docs/backend-review.md를 따르고,
-        문서에 🟡가안·⬜미정으로 표시된 규칙은 위반으로 지적하지 말고 참고 의견으로만 남긴다. 문서에 없는 구조 규칙을 추정해 지적하지 않는다.
-        구조와 상관없이 항상 본다: 금액에 double·float을 쓰는지, 토큰·PIN·실명·계좌번호·전화번호가 로그나 예외 메시지에 남는지,
-        같은 송금·상환·서명 요청이 두 번 처리될 여지가 있는지, 외부 호출의 시간 초과를 실패로 단정해 결과가 어긋나는지.
-    - path: "backend/**/src/main/resources/**"
-      instructions: >-
-        비밀번호, API 키, JWT 시크릿, 클라우드 자격 증명이 평문으로 없는지 본다.
-        값은 환경변수나 config-repo로 받고, 새 키는 .env.example에 이름만 추가했는지 확인한다.
-    - path: "backend/**/src/test/**"
-      instructions: >-
-        테스트가 외부 서비스(본인인증, 소셜 로그인, 파일 저장소, LLM)를 실제로 호출하지 않는지,
-        비밀값과 실제 개인정보를 하드코딩하지 않았는지 본다.
-    - path: "**/*.md"
-      instructions: >-
-        실행 명령이 해당 브랜치에 존재하는지, 요구사항 번호와 실제 기능이 맞는지,
-        제안 API·시연 수치·검증 결과가 확정 또는 실연동으로 잘못 쓰였는지 확인한다.
-knowledge_base:
-  code_guidelines:
-    enabled: true
-    filePatterns:
-      - "docs/backend-review.md"
+chat:
+  auto_reply: true
