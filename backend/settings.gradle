@@ -1,3 +1,3 @@
 rootProject.name = 'br-backend'
 
-include 'gateway', 'user', 'contract', 'payment', 'notification', 'admin'
+include 'gateway', 'user', 'contract', 'document', 'payment', 'notification', 'admin'

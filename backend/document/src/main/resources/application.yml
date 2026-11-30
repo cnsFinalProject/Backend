@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: document
+
+server:
+  address: 127.0.0.1
+  port: 8086
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

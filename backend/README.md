@@ -15,6 +15,7 @@ macOS·Linux에서는 `sh ./gradlew`로 같은 작업을 실행합니다. 다른
 | gateway | 8080 | `http://127.0.0.1:8080/actuator/health` |
 | user | 8081 | `http://127.0.0.1:8081/actuator/health` |
 | contract | 8082 | `http://127.0.0.1:8082/actuator/health` |
+| document | 8086 | `http://127.0.0.1:8086/actuator/health` |
 | payment | 8083 | `http://127.0.0.1:8083/actuator/health` |
 | notification | 8084 | `http://127.0.0.1:8084/actuator/health` |
 | admin | 8085 | `http://127.0.0.1:8085/actuator/health` |

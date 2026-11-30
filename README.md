@@ -4,7 +4,7 @@
 
 | 경로 | 내용 |
 | --- | --- |
-| `backend/` | 6개 Spring Boot 애플리케이션과 Gradle Wrapper |
+| `backend/` | 7개 Spring Boot 애플리케이션과 Gradle Wrapper |
 | `docs/` | 프로젝트 기준, 서비스 경계, 협업 규칙 |
 | `infra/` | 로컬 통합 실행과 배포 작업 위치 |
 | `data/` | 모의 데이터와 DB 작업 위치 |
